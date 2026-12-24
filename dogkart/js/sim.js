@@ -3,9 +3,9 @@
 import { clamp, approach, wrapA, dsin, dcos, datan2, dsqrt, makeRng, PI } from './dmath.js';
 import { DOGS } from './dogs.js';
 import { HW } from './track.js';
-import { placeHazards, hazardAt, touches } from './hazards.js';
+import { placeHazards, hazardAt, touches, sandH, SAND, flock } from './hazards.js';
 
-export const RULES = '4';                // bump when a change would alter how a race plays out
+export const RULES = '5';                // bump when a change would alter how a race plays out
 export const TICK = 1 / 60, LAPS = 3, COUNT = 3.6, GRAV = 24;
 export const CLASSES = [{ id: 'puppy', name: 'Puppy', k: .84, ai: .90 }, { id: 'good', name: 'Good Dog', k: 1, ai: .955 }, { id: 'show', name: 'Best in Show', k: 1.12, ai: .995 }];
 export const ITEMS = ['ball', 'squeaky', 'mud', 'zoom', 'zoom3', 'cone', 'bark', 'squirrel'];
@@ -30,7 +30,7 @@ export function createRace(T, seed, racers, opts = {}) {
     const row = Math.floor(k / 2), i = -5 - row * 3 - (k % 2), lat = k % 2 ? 2.6 : -2.6, p = T.pos(i, lat), idx = ((i % T.n) + T.n) % T.n;
     G.karts.push({
       k, dog: r.dog, human: !!r.human, st: dogStats(r.dog), x: p.x, z: p.z, y: p.y, vy: 0, hd: T.hd[idx], vd: T.hd[idx], v: 0, i: idx, f: 0, lat, gy: p.y, prog: i * T.ds, lap: 0, best: 0, lapT: 0, laps: [],
-      air: 0, airT: 0, glide: 0, trick: 0, drift: 0, charge: 0, hop: 0, boost: 0, boostK: 0, spin: 0, spinDir: 1, squash: 0, inv: 0, cone: 0, slip: 0, off: false, wall: 0,
+      air: 0, airT: 0, glide: 0, trick: 0, drift: 0, charge: 0, hop: 0, boost: 0, boostK: 0, spin: 0, spinDir: 1, squash: 0, inv: 0, cone: 0, slip: 0, off: false, sand: 0, wall: 0,
       item: null, count: 0, roll: 0, bones: 0, gear: 1, rpm: 0, shift: 0, gasT: 0, stall: 0, place: k + 1, done: 0, steer: 0, prevDrift: false, prevItem: false,
       ai: { lane: (rng() - .5) * 3, skill: rng(), use: 0, wob: rng() * 6, stuck: 0 },
     });
@@ -83,6 +83,8 @@ function kart(G, K, I, dt) {
   if (!K.human) { top *= G.cls.ai * K.ai.pace; acc *= .97; }
   if (T.dirt[K.i] && !K.boost) top *= .90 + S.off * .10;
   if (K.off && !K.boost) top *= S.off;
+  const deep = ground ? clamp((sandH(T, K.i, K.f, K.lat) - .12) / .9, 0, 1) : 0, was = K.sand; K.sand = deep > .15 ? 1 : 0; if (K.sand && !was) emit(G, 'sand', K); // loose sand: a boost carries you over
+  if (deep && !K.boost) top *= 1 - .42 * deep;
   // gears: 0 = automatic. Manual limits each gear's speed but rewards a well-timed shift.
   if (I.gear && !K.done) {
     if (I.gear !== K.gear) { const up = I.gear === K.gear + 1; if (up && K.rpm > .86 && K.rpm <= 1.04 && gas > .5) { addBoost(K, .7, .6); emit(G, 'shift', K, { good: 1 }); } else emit(G, 'shift', K, { good: 0 }); K.gear = I.gear; K.shift = .12; }
@@ -93,7 +95,7 @@ function kart(G, K, I, dt) {
   if (K.boost > 0) { K.boost -= dt; top = Math.max(top, S.vmax * G.cls.k) * (1.22 + .1 * K.boostK); acc = 46; gas = Math.max(gas, 1); if (K.boost <= 0) K.boost = 0; }
   if (K.slip > .8) top *= 1.07;
   if (ground) {
-    if (K.v < top) K.v = Math.min(top, K.v + acc * gas * (1 - .62 * clamp(K.v / top, 0, 1)) * dt); else K.v = Math.max(top, K.v - (K.off ? 26 : 9) * dt);
+    if (K.v < top) K.v = Math.min(top, K.v + acc * gas * (1 - .62 * clamp(K.v / top, 0, 1)) * dt); else K.v = Math.max(top, K.v - (K.off || K.sand ? 26 : 9) * dt);
     if (gas < .1) K.v = approach(K.v, 0, (spun ? 15 : 5.5) * dt);
     if (I.brake > .05 && !spun) { if (K.v > .3) K.v = Math.max(0, K.v - 30 * I.brake * dt); else if (gas < .1) K.v = Math.max(-6, K.v - 12 * I.brake * dt); }
     else if (K.v < 0) K.v = Math.min(0, K.v + 14 * dt);
@@ -125,7 +127,7 @@ function kart(G, K, I, dt) {
     if (into > .02) { if (!K.wall && into * K.v > 4) emit(G, 'wall', K, { f: into }); K.wall = .3; K.v *= 1 - Math.min(.5, into * .9); const along = dcos(wrapA(K.vd - T.hd[K.i])) < 0 ? PI : 0; K.vd = wrapA(T.hd[K.i] + along + (K.vd === 0 ? 0 : s * .06)); K.hd = wrapA(K.hd + wrapA(K.vd - K.hd) * .25); if (K.drift) endDrift(G, K, false); }
   }
   // height, ramps, jumps
-  const g0 = K.gy; K.gy = loc.y + T.rampH(K.i, K.f, K.lat);
+  const g0 = K.gy; K.gy = loc.y + T.rampH(K.i, K.f, K.lat) + sandH(T, K.i, K.f, K.lat);
   if (K.air === 0 && T.gap[K.i]) {                                         // off the river ramp: always enough speed, and the arc is sized to reach the far bank
     const left = ((T.gapAt[1] - K.i + T.n) % T.n + 7) * T.ds; K.v = Math.max(K.v, 27); K.air = 1; K.airT = 0; K.trick = 0; K.y = g0; const t = left / K.v; K.vy = 8.5; K.glide = 2 * (K.vy * t + Math.max(0, g0 - T.py[(T.gapAt[1] + 7) % T.n])) / (t * t); emit(G, 'glide', K); if (K.drift) endDrift(G, K, false);
   }
@@ -166,7 +168,7 @@ function use(G, K, back) {
 function hit(G, K, by, how) {
   if (K.inv > 0 || K.spin > 0 || K.done) return false;
   if (K.cone > 0) { K.cone = 0; K.inv = .8; emit(G, 'block', K); return true; }
-  const soft = how === 'mud' || how === 'hydrant' || how === 'sprinkler' || how === 'geese'; K.spin = soft ? .95 : 1.25; K.spinDir = K.spinDir > 0 ? -1 : 1; K.v *= soft ? .5 : .3; K.drift = 0; K.charge = 0; K.boost = 0; K.squash = .4;
+  const soft = how === 'mud' || how === 'hydrant' || how === 'sprinkler' || flock(how); K.spin = soft ? .95 : 1.25; K.spinDir = K.spinDir > 0 ? -1 : 1; K.v *= soft ? .5 : .3; K.drift = 0; K.charge = 0; K.boost = 0; K.squash = .4;
   const lost = Math.min(3, K.bones); K.bones -= lost; emit(G, 'hit', K, { by: by ? by.k : -1, how, lost }); return true;
 }
 function objects(G, dt) {
@@ -181,11 +183,11 @@ function objects(G, dt) {
   for (let q = G.shots.length - 1; q >= 0; q--) {
     const s = G.shots[q]; s.t += dt; let gone = s.t > (s.type === 'squirrel' ? 22 : 9);
     if (s.type === 'ball') {
-      s.x += s.vx * dt; s.z += s.vz * dt; T.locate(s.x, s.z, s.i, loc); s.i = loc.i; s.lat = loc.lat; s.y = loc.y;
+      s.x += s.vx * dt; s.z += s.vz * dt; T.locate(s.x, s.z, s.i, loc); s.i = loc.i; s.lat = loc.lat; s.y = loc.y + sandH(T, loc.i, loc.f, loc.lat);
       if (Math.abs(s.lat) > T.wall - .5) { const h = T.hd[s.i], rx = -dcos(h), rz = dsin(h), d = s.vx * rx + s.vz * rz; if (d * s.lat > 0) { s.vx -= 2 * d * rx; s.vz -= 2 * d * rz; if (++s.n > 4) gone = true; emit(G, 'bounce', null, { x: s.x, z: s.z }); } }
     } else {
       const O = s.target >= 0 ? G.karts[s.target] : null, gap = O ? O.prog - s.s : 99; s.s += (s.type === 'squirrel' ? 46 : 38) * dt;
-      s.lat = approach(s.lat, O && gap < 40 ? O.lat : T.line[s.i] * .5, (gap < 16 ? 16 : 6) * dt); const u = s.s / T.ds, i = Math.floor(u), f = u - i, a = T.pos(i, s.lat, tmp), ax = a.x, ay = a.y, az = a.z, b = T.pos(i + 1, s.lat, tmp); s.px = s.x; s.pz = s.z; s.x = ax + (b.x - ax) * f; s.z = az + (b.z - az) * f; s.y = ay + (b.y - ay) * f; s.i = ((i % T.n) + T.n) % T.n;
+      s.lat = approach(s.lat, O && gap < 40 ? O.lat : T.line[s.i] * .5, (gap < 16 ? 16 : 6) * dt); const u = s.s / T.ds, i = Math.floor(u), f = u - i, a = T.pos(i, s.lat, tmp), ax = a.x, ay = a.y, az = a.z, b = T.pos(i + 1, s.lat, tmp); s.px = s.x; s.pz = s.z; s.x = ax + (b.x - ax) * f; s.z = az + (b.z - az) * f; s.y = ay + (b.y - ay) * f + sandH(T, ((i % T.n) + T.n) % T.n, f, s.lat); s.i = ((i % T.n) + T.n) % T.n;
       if (O && (gap < -4 || O.done)) gone = true;
     }
     if (!gone) for (const K of G.karts) { if ((K.k === s.o && (s.type !== 'ball' || s.t < .5)) || K.y - s.y > 2.6) continue; if (s.type === 'squirrel' && K.k !== s.target) continue; if (sq(K.x - s.x) + sq(K.z - s.z) < 3.4 && hit(G, K, G.karts[s.o], s.type)) { gone = true; break; } }
@@ -213,6 +215,7 @@ function drive(G, K, o) {
   A.pace = K.done ? .8 : .985 + A.skill * .045 + clamp(gap / 260, -.075, .06);
   const look = 5 + Math.floor(Math.max(0, K.v) * .24), j = (K.i + look) % T.n; let lat = T.line[j] * .8 + A.lane;
   for (const m of G.muds) { const q = (m.i - K.i + T.n) % T.n; if (q > 0 && q < 14) { T.locate(m.x, m.z, m.i, loc); if (Math.abs(loc.lat - lat) < 2) lat = loc.lat + (loc.lat > 0 ? -2.6 : 2.6); } }
+  for (const h of T.sand) { const q = (h.i + SAND.n - K.i + T.n) % T.n; if (q < SAND.n + 16 && A.skill > .2) lat = -h.s * 5.2; }
   for (const h of G.haz) { const q = (h.at.i - K.i + T.n) % T.n; if (q < 1 || q > (h.len ? 24 : 18)) continue; const o = hazardAt(T, h, G.t + q * T.ds / Math.max(9, K.v), loc2); if (!o.live && h.k !== 'barrel') continue; if (h.k === 'barrel' && h.off > 0) continue; const w = h.k === 'hydrant' || h.k === 'sprinkler' ? 5.4 : h.len ? 4.2 : 2.7; if (Math.abs(o.lat - lat) < w) lat = o.lat + (o.lat > 0 ? -w : w); }
   if (!K.item && !K.roll) for (const b of G.boxes) { const q = (b.i - K.i + T.n) % T.n; if (q > 2 && q < 22 && !b.off && Math.abs(b.lat - K.lat) < 2.4) { lat = b.lat; break; } }
   for (const r of T.ramps) { const q = (r.i - K.i + T.n) % T.n; if (q < 16) lat = clamp(lat, -3, 3); }
