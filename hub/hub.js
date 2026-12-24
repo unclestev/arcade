@@ -1,6 +1,6 @@
 // UncleStev Arcade hub: one cabinet per game with an edition picker, a leaderboard preview, and the shared sign-in.
 import { GAMES } from '../games.js';
-import { createHub, nostr as N } from '../kit/arcade.js';
+import { createHub, scoreText, statText, nostr as N } from '../kit/arcade.js';
 import { REFEREE_PUBKEY } from '../kit/config.js';
 
 const $ = id => document.getElementById(id);
@@ -21,7 +21,6 @@ function icon(paths) {
   for (const d of paths) { const p = document.createElementNS(SVG, 'path'); p.setAttribute('d', d); s.append(p); }
   return s;
 }
-const fmt = n => Number(n).toLocaleString('en-US');
 
 // What the visitor picked last time (edition per game, leaderboard tab). Only a convenience: the page works without it.
 const PREF_KEY = 'arcade.hub';
@@ -81,7 +80,7 @@ function cabinet(id, g) {
       h('p', { class: 'genre', text: g.genre }),
       h('h3', { text: g.title }),
       h('p', { class: 'blurb', text: g.blurb }),
-      h('div', { class: 'editions', role: 'radiogroup', 'aria-label': `${g.title} edition` },
+      h('div', { class: g.boards.length > 3 ? 'editions many' : 'editions', role: 'radiogroup', 'aria-label': `${g.title} edition` },
         g.boards.map(b => {
           const r = h('button', { class: 'edition', type: 'button', role: 'radio', 'data-look': b.look, onclick: () => pick(b, true) },
             h('b', { text: b.label }), h('small', { text: b.note }));
@@ -169,7 +168,7 @@ async function loadBoard() {
     rows.forEach((r, i) => {
       const p = r.pubkey ? (profs.get(r.pubkey) || {}) : {};
       const mine = r.pubkey ? !!(me && r.pubkey === me.pubkey) : r.guest === myGuest;
-      const detail = statDefs.filter(([k]) => r.stats[k] !== undefined).map(([k, label]) => `${label} ${fmt(r.stats[k])}`).join(' · ');
+      const detail = statDefs.filter(([k]) => r.stats[k] !== undefined).map(d => statText(d, r.stats[d[0]])).join(' · ');
       ol.append(h('li', { class: mine ? 'me' : null },
         h('span', { class: 'lb-rank', text: String(i + 1) }), avatar(p.picture),
         h('span', { class: 'lb-who' },
@@ -177,7 +176,7 @@ async function loadBoard() {
           h('small', {},
             r.pending ? h('i', { class: 'pending', text: 'Pending', title: 'Posted; the referee is still replaying this run.' }) : null,
             r.guest ? h('i', { text: 'Guest' }) : null, detail)),
-        h('span', { class: 'lb-pts', text: fmt(r.score) })));
+        h('span', { class: 'lb-pts', text: scoreText(GAMES[game], r.score) })));
     });
   } catch (e) { if (token === LB.token) note.textContent = "Couldn't load the leaderboard. Check your connection and try again."; }
 }

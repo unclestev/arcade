@@ -141,6 +141,7 @@ main > section{padding-top:38px}
 .blurb{color:#ddd5ea}
 
 .editions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0, 1fr);gap:8px}
+.editions.many{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))} /* four or more: wrap */
 .edition{--acc:var(--amber);position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:68px;padding:10px 10px 10px 12px;text-align:left;cursor:pointer;
   border-radius:14px;border:2px solid var(--line);background:rgba(11,8,18,.55);color:var(--muted);transition:border-color .2s, background .2s, box-shadow .2s}
 .edition b{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:.02em;line-height:1.15}

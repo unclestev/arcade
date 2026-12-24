@@ -16,6 +16,10 @@ import qrcode from './vendor/qrcode.js';
 
 export { N as nostr };
 const fmt = n => Number(n).toLocaleString('en-US');
+// Racing times: a game with `time: N` in games.js scores N minus the race time in 1/60 s, and is shown as that time.
+const clock = ticks => { const c = Math.floor(ticks * 100 / 60), m = Math.floor(c / 6000); return `${m}:${String((c % 6000) / 100 | 0).padStart(2, '0')}.${String(c % 100).padStart(2, '0')}`; };
+export const scoreText = (cfg, score) => (cfg.time ? clock(cfg.time - score) : fmt(score));
+export const statText = ([, label, kind], v) => `${label} ${kind === 'time' ? clock(v) : fmt(v)}`;
 const PENDING_TEXT = 'Posted ✓ The referee is replaying your run. It shows as PENDING on the leaderboard for a few minutes, then turns verified.';
 const seedHex = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
 
@@ -193,7 +197,7 @@ async function loadBoard() {
     const myGuest = N.guestTag(N.guest().id);
     rows.forEach((r, i) => {
       const p = r.pubkey ? (profs.get(r.pubkey) || {}) : {};
-      const detail = statDefs.filter(([k]) => r.stats[k] !== undefined).map(([k, label]) => `${label} ${fmt(r.stats[k])}`).join(' · ');
+      const detail = statDefs.filter(([k]) => r.stats[k] !== undefined).map(d => statText(d, r.stats[d[0]])).join(' · ');
       const mine = r.pubkey ? !!(me && r.pubkey === me.pubkey) : r.guest === myGuest;
       const name = r.pubkey ? (p.name || N.shortNpub(r.pubkey)) : r.name;
       E.list.append(h('li', { class: mine ? 'me' : null },
@@ -201,7 +205,7 @@ async function loadBoard() {
         h('span', { class: 'ax-name' }, h('span', { class: 'ax-who' }, name, r.guest ? h('span', { class: 'ax-badge', text: 'GUEST' }) : null,
           r.pending ? h('span', { class: 'ax-badge pending', text: 'PENDING', title: 'Posted; the referee is still replaying this run.' }) : null),
           detail ? h('small', { text: detail }) : null),
-        h('span', { class: 'ax-pts', text: fmt(r.score) })));
+        h('span', { class: 'ax-pts', text: scoreText(cfg, r.score) })));
     });
   } catch (e) { if (token === UI.token) E.note.textContent = "Couldn't load the leaderboard. Check your connection and try again."; }
 }
@@ -413,11 +417,11 @@ export function createArcade(gameId, { rules, preview = false, onOpen, onClose }
     const who = run.kind === 'nostr' ? { pubkey: run.pubkey } : { guest: run.guestId };
     N.fetchMyBest(gameId, run.board, who).then(b => {
       if (!result || token !== result.token) return;
-      if (b && b.score >= score) { status(st, `Your verified best${run.kind === 'guest' ? ' as a guest' : ''} is ${fmt(b.score)}. Beat it to post again.`); return; }
+      if (b && b.score >= score) { status(st, `Your verified best${run.kind === 'guest' ? ' as a guest' : ''} is ${scoreText(cfg, b.score)}. Beat it to post again.`); return; }
       show(b);
     }).catch(() => { if (result && token === result.token) show(null); });
     function show(b) {
-      const pb = b ? `New personal best! Previous: ${fmt(b.score)}. ` : '';
+      const pb = b ? `New personal best! Previous: ${scoreText(cfg, b.score)}. ` : '';
       if (run.kind === 'nostr') { post.hidden = false; status(st, pb || 'Post this score to the verified leaderboard.'); return; }
       guestForm.hidden = false;
       status(st, pb + (me ? 'This run started before you signed in, so it posts as a guest.' : 'Post as a guest with a nickname, or sign in to use your own name and picture.'));

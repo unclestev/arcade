@@ -8,7 +8,8 @@
 //   cover   screenshot of that edition (legacy covers should be pixel-exact PNGs or clean JPEGs)
 //   note    a few words under the edition's name in the picker
 //   accent  colour used for that edition's glow and buttons
-//   stats   extra numbers the leaderboard shows for each score
+//   stats   extra numbers the leaderboard shows for each score ([name, label], or [name, label, 'time'] for 1/60 s)
+// A game whose score is a race time sets `time: N`: its score is N minus the time in 1/60 s, and is shown as the time.
 export const GAMES = {
   bomber: {
     title: 'Bomber',
@@ -36,6 +37,26 @@ export const GAMES = {
         stats: [['race', 'Race'], ['wins', 'Wins']] },
       { id: 'nextgen', label: 'Next Gen', look: 'modern', note: '3D chase camera', accent: '#6fe08a', cover: 'dirtbox/cover-nextgen.jpg',
         stats: [['race', 'Race'], ['wins', 'Wins']] },
+    ],
+  },
+  dogkart: {
+    title: 'Dog Kart',
+    path: '../dogkart/',                                   // its own repo and address; dogkart/ here only holds the referee's copy of its rules
+    genre: 'Kart racing',
+    blurb: 'Race 13 dogs around real roads in five real towns, alone or with up to 8 friends in a private room. Time trials count for the leaderboard: one board per course.',
+    controls: ['touch', 'keyboard', 'gamepad', 'wheel'],
+    time: 36000,
+    boards: [
+      { id: 'springlake', label: 'Spring Lake', look: 'modern', note: 'Traverse City, MI', accent: '#5ec5e8', cover: 'dogkart/springlake.jpg',
+        stats: [['lap', 'Best lap', 'time']] },
+      { id: 'addison', label: 'Addison', look: 'modern', note: 'Illinois', accent: '#7ed67a', cover: 'dogkart/addison.jpg',
+        stats: [['lap', 'Best lap', 'time']] },
+      { id: 'bensenville', label: 'Bensenville', look: 'modern', note: 'Illinois', accent: '#ffb347', cover: 'dogkart/bensenville.jpg',
+        stats: [['lap', 'Best lap', 'time']] },
+      { id: 'oswego', label: 'Oswego', look: 'modern', note: 'Illinois', accent: '#ff9a4a', cover: 'dogkart/oswego.jpg',
+        stats: [['lap', 'Best lap', 'time']] },
+      { id: 'yorkville', label: 'Yorkville', look: 'modern', note: 'Illinois', accent: '#ffc81f', cover: 'dogkart/yorkville.jpg',
+        stats: [['lap', 'Best lap', 'time']] },
     ],
   },
 };

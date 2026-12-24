@@ -8,6 +8,7 @@ Browser arcade games with one shared Nostr sign-in and a leaderboard where every
 |---|---|---|
 | **Bomber** — catch Sparky's falling bombs in three water buckets. | Classic (Atari-style pixels), Next Gen (modern remake with combos and power-ups), Bitcoin (Next Gen rules, Satoshi drops coins off a mining rig) | [/arcade/bomber/](https://unclestev.github.io/arcade/bomber/) |
 | **Dirtbox Rally** — off-road racing with boxy 4x4s, missiles, bombs, upgrades and jumps over the creek. Eight tracks per circuit; finish in the top three or lose a truck. | Classic (pixel-art isometric), Next Gen (3D chase cam, same races) | [/arcade/dirtbox/](https://unclestev.github.io/arcade/dirtbox/) |
+| **Dog Kart** — race 13 dogs around real roads in five real towns, alone or with friends in a private room. Time trials are ranked. | One board per course: Spring Lake, Addison, Bensenville, Oswego, Yorkville | [/dogkart/](https://unclestev.github.io/dogkart/) |
 
 The front page has one cabinet per game. Pick an edition on the cabinet and press Play; the game opens with that edition selected (`?mode=classic`, `?mode=nextgen`, `?mode=bitcoin`). Every edition has its own leaderboard. Classic editions are shown with their original pixel art (hard pixels, scanlines, pixel type); Next Gen editions get the modern look.
 
@@ -62,6 +63,7 @@ games.js              list of games: title, path, and each edition (board) with 
 kit/                  shared sign-in, scores and leaderboard UI used by every game (see kit/README.md)
 bomber/               Bomber (its rules in bomber/js/sim.js, referee module in bomber/verify.js)
 dirtbox/              Dirtbox Rally (its rules in dirtbox/js/sim.js, referee module in dirtbox/verify.js)
+dogkart/              Dog Kart's covers and the referee's copy of its rules (the game is its own repo, unclestev/dogkart; copied by its tools/to-arcade.mjs)
 referee/              Cloudflare Worker that verifies runs for every game
 tools/                build scripts for the vendored Nostr library and single-file previews
 ```
