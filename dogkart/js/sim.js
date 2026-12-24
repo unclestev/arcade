@@ -3,8 +3,9 @@
 import { clamp, approach, wrapA, dsin, dcos, datan2, dsqrt, makeRng, PI } from './dmath.js';
 import { DOGS } from './dogs.js';
 import { HW } from './track.js';
+import { placeHazards, hazardAt, touches } from './hazards.js';
 
-export const RULES = '3';                // bump when a change would alter how a race plays out
+export const RULES = '4';                // bump when a change would alter how a race plays out
 export const TICK = 1 / 60, LAPS = 3, COUNT = 3.6, GRAV = 24;
 export const CLASSES = [{ id: 'puppy', name: 'Puppy', k: .84, ai: .90 }, { id: 'good', name: 'Good Dog', k: 1, ai: .955 }, { id: 'show', name: 'Best in Show', k: 1.12, ai: .995 }];
 export const ITEMS = ['ball', 'squeaky', 'mud', 'zoom', 'zoom3', 'cone', 'bark', 'squirrel'];
@@ -37,16 +38,17 @@ export function createRace(T, seed, racers, opts = {}) {
   G.boxes = T.boxes.flatMap(i => [-4.6, -2.3, 0, 2.3, 4.6].map(lat => ({ i, lat, ...T.pos(i, lat), off: 0 })));
   G.bones = T.bones.flatMap(([i, lat, n]) => Array.from({ length: n }, (_, q) => ({ i: (i + q * 2) % T.n, lat, ...T.pos(i + q * 2, lat), off: 0 })));
   G.pads = T.pads.map(([i, c]) => ({ i, lat: c / 100 }));
+  G.haz = placeHazards(T).map(h => ({ ...h, at: {} }));                     // each race knocks over its own barrels
   if (G.trial) { G.boxes = []; G.karts.forEach(K => { K.item = 'zoom3'; K.count = 3; }); }
   return G;
 }
 
-const inp = {}, loc = {}, tmp = {}, sq = v => v * v;                       // not v ** 2: browsers may round that differently
+const inp = {}, loc = {}, loc2 = {}, tmp = {}, sq = v => v * v;                       // not v ** 2: browsers may round that differently
 const emit = (G, type, K, x) => G.ev.push({ type, k: K ? K.k : -1, ...x });
 
 export function step(G, inputs) {
   G.ev.length = 0; if (G.over) return;
-  const T = G.T, dt = TICK; G.tick++; G.t += dt;
+  const T = G.T, dt = TICK; G.tick++; G.t += dt; for (const h of G.haz) { if (h.off > 0) h.off = Math.max(0, h.off - dt); hazardAt(T, h, G.t, h.at); }
   if (G.phase === 'count') {
     const a = Math.ceil(COUNT - .6 - (G.t - dt)), b = Math.ceil(COUNT - .6 - G.t);
     if (b !== a && b >= 0 && b < 3) emit(G, b ? 'count' : 'go', null, { n: b }); if (G.tick === 1) emit(G, 'count', null, { n: 3 });
@@ -164,11 +166,15 @@ function use(G, K, back) {
 function hit(G, K, by, how) {
   if (K.inv > 0 || K.spin > 0 || K.done) return false;
   if (K.cone > 0) { K.cone = 0; K.inv = .8; emit(G, 'block', K); return true; }
-  K.spin = how === 'mud' ? .95 : 1.25; K.spinDir = K.spinDir > 0 ? -1 : 1; K.v *= how === 'mud' ? .5 : .3; K.drift = 0; K.charge = 0; K.boost = 0; K.squash = .4;
+  const soft = how === 'mud' || how === 'hydrant' || how === 'sprinkler' || how === 'geese'; K.spin = soft ? .95 : 1.25; K.spinDir = K.spinDir > 0 ? -1 : 1; K.v *= soft ? .5 : .3; K.drift = 0; K.charge = 0; K.boost = 0; K.squash = .4;
   const lost = Math.min(3, K.bones); K.bones -= lost; emit(G, 'hit', K, { by: by ? by.k : -1, how, lost }); return true;
 }
 function objects(G, dt) {
   const T = G.T;
+  for (const h of G.haz) if (h.at.live) for (const K of G.karts) if (K.y - h.at.y < 1.7 && touches(T, h, h.at, K)) {
+    if (h.k === 'barrel') { if (K.inv > 0 && !K.spin) continue; h.off = 7; h.at.live = false; if (!K.boost) K.v *= .62; if (K.drift) endDrift(G, K, false); emit(G, 'bonk', K, { x: h.at.x, y: h.at.y, z: h.at.z, v: K.v }); break; } // a boosting kart ploughs through
+    hit(G, K, null, h.k);
+  }
   for (const b of G.boxes) { if (b.off > 0) { b.off -= dt; continue; } for (const K of G.karts) if (sq(K.x - b.x) + sq(K.z - b.z) < 2.9 && K.y - b.y < 2.4) { b.off = 4; emit(G, 'box', K, { x: b.x, y: b.y, z: b.z }); if (!K.item && !K.roll && !K.done) K.roll = 1.5; break; } }
   for (const b of G.bones) { if (b.off > 0) { b.off -= dt; continue; } for (const K of G.karts) if (sq(K.x - b.x) + sq(K.z - b.z) < 2.4 && K.y - b.y < 2.4) { b.off = 12; if (K.bones < MAX_BONES) K.bones++; emit(G, 'bone', K); break; } }
   for (let q = G.muds.length - 1; q >= 0; q--) { const m = G.muds[q]; m.t += dt; let gone = m.t > 45; for (const K of G.karts) if (!K.air && (m.t > .6 || K.k !== m.o) && sq(K.x - m.x) + sq(K.z - m.z) < 3 && hit(G, K, G.karts[m.o], 'mud')) { gone = true; break; } if (gone) G.muds.splice(q, 1); }
@@ -207,6 +213,7 @@ function drive(G, K, o) {
   A.pace = K.done ? .8 : .985 + A.skill * .045 + clamp(gap / 260, -.075, .06);
   const look = 5 + Math.floor(Math.max(0, K.v) * .24), j = (K.i + look) % T.n; let lat = T.line[j] * .8 + A.lane;
   for (const m of G.muds) { const q = (m.i - K.i + T.n) % T.n; if (q > 0 && q < 14) { T.locate(m.x, m.z, m.i, loc); if (Math.abs(loc.lat - lat) < 2) lat = loc.lat + (loc.lat > 0 ? -2.6 : 2.6); } }
+  for (const h of G.haz) { const q = (h.at.i - K.i + T.n) % T.n; if (q < 1 || q > (h.len ? 24 : 18)) continue; const o = hazardAt(T, h, G.t + q * T.ds / Math.max(9, K.v), loc2); if (!o.live && h.k !== 'barrel') continue; if (h.k === 'barrel' && h.off > 0) continue; const w = h.k === 'hydrant' || h.k === 'sprinkler' ? 5.4 : h.len ? 4.2 : 2.7; if (Math.abs(o.lat - lat) < w) lat = o.lat + (o.lat > 0 ? -w : w); }
   if (!K.item && !K.roll) for (const b of G.boxes) { const q = (b.i - K.i + T.n) % T.n; if (q > 2 && q < 22 && !b.off && Math.abs(b.lat - K.lat) < 2.4) { lat = b.lat; break; } }
   for (const r of T.ramps) { const q = (r.i - K.i + T.n) % T.n; if (q < 16) lat = clamp(lat, -3, 3); }
   const p = T.pos(j, clamp(lat, -5.6, 5.6), tmp), want = datan2(p.x - K.x, p.z - K.z), err = wrapA(want - K.hd); o.steer = clamp(-err * 3.2, -1, 1);
@@ -226,7 +233,7 @@ const cloneKart = (o, K) => { const laps = o.laps, ai = o.ai; Object.assign(o, K
 /** Makes race D exactly like race S (both made by createRace with the same course and racers). */
 export function copyRace(D, S) {
   for (const k of ['tick', 't', 'phase', 'over', 'finished', 'after', 'ids']) D[k] = S[k]; D.rng.set(S.rng.get()); D.ev.length = 0;
-  S.karts.forEach((K, i) => cloneKart(D.karts[i], K)); S.boxes.forEach((b, i) => { D.boxes[i].off = b.off; }); S.bones.forEach((b, i) => { D.bones[i].off = b.off; }); D.muds = S.muds.map(m => ({ ...m })); D.shots = S.shots.map(m => ({ ...m }));
+  S.karts.forEach((K, i) => cloneKart(D.karts[i], K)); S.boxes.forEach((b, i) => { D.boxes[i].off = b.off; }); S.bones.forEach((b, i) => { D.bones[i].off = b.off; }); S.haz.forEach((h, i) => { D.haz[i].off = h.off; }); D.muds = S.muds.map(m => ({ ...m })); D.shots = S.shots.map(m => ({ ...m }));
 }
 const F = new Float64Array(1), U = new Int32Array(F.buffer);
-export function hashRace(G) { let h = G.tick | 0; const add = v => { F[0] = v; h = Math.imul(h ^ U[0], 16777619); h = Math.imul(h ^ U[1] ^ (h >>> 13), 16777619); }; for (const K of G.karts) { add(K.x); add(K.z); add(K.y); add(K.v); add(K.hd); add(K.prog); add(K.bones); add(K.spin); } for (const s of G.shots) { add(s.x); add(s.z); } for (const v of G.rng.get()) add(v); return h | 0; }
+export function hashRace(G) { let h = G.tick | 0; const add = v => { F[0] = v; h = Math.imul(h ^ U[0], 16777619); h = Math.imul(h ^ U[1] ^ (h >>> 13), 16777619); }; for (const K of G.karts) { add(K.x); add(K.z); add(K.y); add(K.v); add(K.hd); add(K.prog); add(K.bones); add(K.spin); } for (const s of G.shots) { add(s.x); add(s.z); } for (const h of G.haz) if (h.off > 0) add(h.off); for (const v of G.rng.get()) add(v); return h | 0; }
