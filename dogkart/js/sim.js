@@ -2,6 +2,7 @@
 // No DOM, no clock, no Math.random, no Math.sin/sqrt (see dmath.js). The renderer only reads state and `ev`.
 import { clamp, approach, wrapA, dsin, dcos, datan2, dsqrt, makeRng, PI } from './dmath.js';
 import { DOGS } from './dogs.js';
+import { tuned } from './tune.js';
 import { HW } from './track.js';
 import { placeHazards, hazardAt, touches, sandH, SAND, BASS, flock } from './hazards.js';
 
@@ -22,14 +23,14 @@ export function dogStats(k) {
   return { vmax: 25.95 + sp * .36, acc: 9 + ac * 1.55, turn: 1.12 + ha * .085, mass: .7 + we * .2, off: .50 + off * .045, mini: .85 + ac * .08 };
 }
 
-/** racers: [{ dog, human }] in grid order; opts: { cls, laps, trial, wait } (wait: seconds after the first person finishes until the race is called) */
+/** racers: [{ dog, human, tune }] in grid order (tune: tune.js, ignored in time trials); opts: { cls, laps, trial, wait } (wait: seconds after the first person finishes until the race is called) */
 export function createRace(T, seed, racers, opts = {}) {
   const cls = CLASSES[opts.cls ?? 1], rng = makeRng(seed);
   const G = { T, t: 0, tick: 0, phase: 'count', laps: opts.laps || LAPS, trial: !!opts.trial, cls, karts: [], shots: [], muds: [], ev: [], over: false, rng, finished: 0, after: 0, ids: 0, wait: opts.wait || 0 };
   racers.forEach((r, k) => {
     const row = Math.floor(k / 2), i = -5 - row * 3 - (k % 2), lat = k % 2 ? 2.6 : -2.6, p = T.pos(i, lat), idx = ((i % T.n) + T.n) % T.n;
     G.karts.push({
-      k, dog: r.dog, human: !!r.human, st: dogStats(r.dog), x: p.x, z: p.z, y: p.y, vy: 0, hd: T.hd[idx], vd: T.hd[idx], v: 0, i: idx, f: 0, lat, gy: p.y, prog: i * T.ds, lap: 0, best: 0, lapT: 0, laps: [],
+      k, dog: r.dog, human: !!r.human, st: tuned(dogStats(r.dog), opts.trial ? 0 : r.tune), x: p.x, z: p.z, y: p.y, vy: 0, hd: T.hd[idx], vd: T.hd[idx], v: 0, i: idx, f: 0, lat, gy: p.y, prog: i * T.ds, lap: 0, best: 0, lapT: 0, laps: [],
       air: 0, airT: 0, glide: 0, trick: 0, drift: 0, charge: 0, hop: 0, boost: 0, boostK: 0, spin: 0, spinDir: 1, squash: 0, inv: 0, cone: 0, slip: 0, off: false, sand: 0, wade: 0, grab: 0, wall: 0,
       item: null, count: 0, roll: 0, bones: 0, gear: 1, rpm: 0, shift: 0, gasT: 0, stall: 0, place: k + 1, done: 0, steer: 0, prevDrift: false, prevItem: false,
       ai: { lane: (rng() - .5) * 3, skill: rng(), use: 0, wob: rng() * 6, stuck: 0 },
