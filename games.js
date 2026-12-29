@@ -43,7 +43,7 @@ export const GAMES = {
     title: 'Dog Kart',
     path: '../dogkart/',                                   // its own repo and address; dogkart/ here only holds the referee's copy of its rules
     genre: 'Kart racing',
-    blurb: 'Race 13 dogs around real roads in five real towns, alone or with up to 8 friends in a private room. Time trials count for the leaderboard: one board per course.',
+    blurb: 'Race 14 dogs around real roads in five real towns, and off road around a lake, alone or with up to 8 friends in a private room. Time trials count for the leaderboard: one board per course.',
     controls: ['touch', 'keyboard', 'gamepad', 'wheel'],
     time: 36000,
     boards: [
@@ -56,6 +56,8 @@ export const GAMES = {
       { id: 'oswego', label: 'Oswego', look: 'modern', note: 'Illinois', accent: '#ff9a4a', cover: 'dogkart/oswego.jpg',
         stats: [['lap', 'Best lap', 'time']] },
       { id: 'yorkville', label: 'Yorkville', look: 'modern', note: 'Illinois', accent: '#ffc81f', cover: 'dogkart/yorkville.jpg',
+        stats: [['lap', 'Best lap', 'time']] },
+      { id: 'lakeshore', label: 'Spring Lake Shore', look: 'modern', note: 'Off road; win Spring Lake to unlock', accent: '#4fd0c0', cover: 'dogkart/lakeshore.jpg',
         stats: [['lap', 'Best lap', 'time']] },
     ],
   },

@@ -6,7 +6,7 @@ import { RULES } from './js/sim.js';
 import { openReplay, decodeReplay, runTrial, scoreOf, START } from './js/replay.js';
 
 const LAPS = 3, MIN_LAP = 25 * 60;                    // no course can be lapped in under 25 seconds
-const BOARDS = { springlake: 'Spring Lake', addison: 'Addison', bensenville: 'Bensenville', oswego: 'Oswego', yorkville: 'Yorkville' };
+const BOARDS = { springlake: 'Spring Lake', addison: 'Addison', bensenville: 'Bensenville', oswego: 'Oswego', yorkville: 'Yorkville', lakeshore: 'Spring Lake Shore' };
 // Only the verifier job runs `verify`. The course files are big, so the path is hidden from the Worker's bundler: every game shares that Worker.
 const track = board => import(['./js/tracks', board + '.js'].join('/'));
 function matchTicket(board, seed, replay) { if (!replay || replay.board !== board || replay.seed !== seed || !Object.hasOwn(BOARDS, board)) throw new Error('This run does not match its ticket.'); }
