@@ -43,7 +43,7 @@ export const GAMES = {
     title: 'Dog Kart',
     path: '../dogkart/',                                   // its own repo and address; dogkart/ here only holds the referee's copy of its rules
     genre: 'Kart racing',
-    blurb: 'Race 14 dogs around real roads in five real towns, and off road around a lake, alone or with up to 8 friends in a private room. Time trials count for the leaderboard: one board per course.',
+    blurb: 'Race 15 dogs around real roads in five real towns, and off road around a lake, alone or with up to 8 friends in a private room. Time trials count for the leaderboard: one board per course.',
     controls: ['touch', 'keyboard', 'gamepad', 'wheel'],
     time: 36000,
     boards: [

@@ -30,5 +30,8 @@ export const DOGS = [
     coat: ['#d1a566', '#ddb87f', 'mask', '#2b2320'], ears: 'flop', earC: '#2b2320', size: 1.24, bulk: 1.24, muzzle: .72, tail: 'otter', wide: 1.14, jowl: 1 },
   { id: 'boxer', name: 'Boxer', nick: 'Rocky', kart: '#33548c', trim: '#c9402f', s: [4, 4, 3, 3, 2],
     coat: ['#8a4f2c', '#f0ebe0', 'mask', '#1d1614'], ears: 'flop', earC: '#6d3c20', size: 1.02, bulk: 1.0, muzzle: .6, tail: 'nub', wide: 1.05, jowl: 1 },
+  // earned with medals (js/progress.js)
+  { id: 'bulldog', name: 'American Bulldog', nick: 'Diesel', kart: '#7d2432', trim: '#e9d9a8', s: [4, 2, 2, 5, 3],
+    coat: ['#eeeae2', '#f6f2ea', 'patch', '#8a5a36'], ears: 'rose', earC: '#8a5a36', size: 1.06, bulk: 1.2, muzzle: .7, tail: 'whip', wide: 1.14, jowl: 1 },
 ];
 export const dogIndex = id => Math.max(0, DOGS.findIndex(d => d.id === id));

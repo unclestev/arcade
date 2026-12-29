@@ -7,7 +7,7 @@ The most important rule in UncleStev Arcade: **a player's Nostr private key must
 - **The arcade never handles private keys.** There is no field for an `nsec`, no "create account" key generator and no key import. All signing happens inside a NIP-07 browser extension or a NIP-46 signer app, which keep the key and ask the player before signing.
 - **Paste guard.** If anything that looks like a private key (`nsec1…`, `ncryptsec1…`, or 64 hex characters) is typed or pasted into the only text box the arcade has (the `bunker://` field), it is cleared immediately, a warning is shown, and it is never stored or sent.
 - **Narrow requests.** Games only ask signers to sign:
-  - kind **27235** (NIP-98 HTTP auth) to prove to the referee that a run is yours. Bound to the exact URL, method and body hash; valid for two minutes; never published.
+  - kind **27235** (NIP-98 HTTP auth) to prove to the referee that a run is yours, or to Dog Kart's save server that a save is yours. Bound to the exact URL, method and body hash; valid for two minutes; never published.
   - kind **1** only when you tap Share, after showing you the exact text.
   Signer-app connections request only `sign_event:27235,sign_event:1`.
 - **Checked results.** Every event a signer returns is checked before use: valid signature, the signed-in pubkey, and exactly the kind, tags and content the game asked for.

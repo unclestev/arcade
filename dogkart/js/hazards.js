@@ -22,7 +22,7 @@ export function placeHazards(T) {
   if (T.haz) return T.haz; const n = T.n, bad = new Uint8Array(n), block = (i, a, b) => { for (let k = -a; k <= b; k++) bad[((i + k) % n + n) % n] = 1; };
   block(0, 26, 22); for (const i of T.boxes) block(i, 7, 7); for (const [i] of T.pads) block(i, 7, 9); for (const r of T.ramps) block(r.i, 12, r.len + 22); for (let i = 0; i < n; i++) if (T.gap[i] || T.bridge[i]) block(i, 6, 6);
   const L = []; let id = 0; T.sand = [];
-  for (const [k, u] of PLAN[T.id] || []) {
+  for (const [k, u] of T.rev ? PLAN[T.id].map(([k, u]) => [k, 1 - u]).reverse() : PLAN[T.id] || []) {
     const run = RUN[k], want = run ? 34 : k === 'barrel' ? 9 : k === 'sand' ? SAND.n : 3, bend = run || k === 'sand' ? .05 : k === 'bass' ? .04 : .024, i0 = Math.round(u * n); let at = -1;
     for (let q = 0; q < n / 9 && at < 0; q++) for (const i of q ? [i0 + q, i0 - q] : [i0]) { let ok = true; for (let e = 0; e < want && ok; e++) { const j = ((i + e) % n + n) % n; ok = !bad[j] && Math.abs(T.cv[j]) < bend && !(run && T.dirt[j]) && !(k === 'bass' && T.shore[j] > 10); } if (ok) { at = ((i % n) + n) % n; break; } }
     if (at < 0) continue; block(at, 9, want + 9); const s = id % 2 ? 1 : -1;

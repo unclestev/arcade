@@ -8,7 +8,7 @@ Browser arcade games with one shared Nostr sign-in and a leaderboard where every
 |---|---|---|
 | **Bomber** — catch Sparky's falling bombs in three water buckets. | Classic (Atari-style pixels), Next Gen (modern remake with combos and power-ups), Bitcoin (Next Gen rules, Satoshi drops coins off a mining rig) | [/arcade/bomber/](https://unclestev.github.io/arcade/bomber/) |
 | **Dirtbox Rally** — off-road racing with boxy 4x4s, missiles, bombs, upgrades and jumps over the creek. Eight tracks per circuit; finish in the top three or lose a truck. | Classic (pixel-art isometric), Next Gen (3D chase cam, same races) | [/arcade/dirtbox/](https://unclestev.github.io/arcade/dirtbox/) |
-| **Dog Kart** — race 14 dogs around real roads in five real towns, and off road around a lake, alone or with friends in a private room. Time trials are ranked. | One board per course: Spring Lake, Addison, Bensenville, Oswego, Yorkville, Spring Lake Shore | [/dogkart/](https://unclestev.github.io/dogkart/) |
+| **Dog Kart** — race 15 dogs around real roads in five real towns, and off road around a lake, alone or with friends in a private room. Time trials are ranked. | One board per course: Spring Lake, Addison, Bensenville, Oswego, Yorkville, Spring Lake Shore | [/dogkart/](https://unclestev.github.io/dogkart/) |
 
 The front page has one cabinet per game. Pick an edition on the cabinet and press Play; the game opens with that edition selected (`?mode=classic`, `?mode=nextgen`, `?mode=bitcoin`). Every edition has its own leaderboard. Classic editions are shown with their original pixel art (hard pixels, scanlines, pixel type); Next Gen editions get the modern look.
 
