@@ -9,6 +9,7 @@
 //   note    a few words under the edition's name in the picker
 //   accent  colour used for that edition's glow and buttons
 //   stats   extra numbers the leaderboard shows for each score ([name, label], or [name, label, 'time'] for 1/60 s)
+// A game with its own icon sets `icon`: the hub shows it beside the title and on the jump button (else a cover).
 // A game whose score is a race time sets `time: N`: its score is N minus the time in 1/60 s, and is shown as the time.
 export const GAMES = {
   bomber: {
@@ -41,6 +42,7 @@ export const GAMES = {
   },
   dogkart: {
     title: 'Dog Kart',
+    icon: 'dogkart/icon.svg',                              // copy of the game's img/favicon.svg
     path: '../dogkart/',                                   // its own repo and address; dogkart/ here only holds the referee's copy of its rules
     genre: 'Kart racing',
     blurb: 'Race 15 dogs around real roads in five real towns, and off road around a lake, alone or with up to 8 friends in a private room. Time trials count for the leaderboard: one board per course.',

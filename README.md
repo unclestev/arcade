@@ -63,7 +63,7 @@ games.js              list of games: title, path, and each edition (board) with 
 kit/                  shared sign-in, scores and leaderboard UI used by every game (see kit/README.md)
 bomber/               Bomber (its rules in bomber/js/sim.js, referee module in bomber/verify.js)
 dirtbox/              Dirtbox Rally (its rules in dirtbox/js/sim.js, referee module in dirtbox/verify.js)
-dogkart/              Dog Kart's covers and the referee's copy of its rules (the game is its own repo, unclestev/dogkart; copied by its tools/to-arcade.mjs)
+dogkart/              Dog Kart's covers, icon and the referee's copy of its rules (the game is its own repo, unclestev/dogkart; copied by its tools/to-arcade.mjs)
 referee/              Cloudflare Worker that verifies runs for every game
 tools/                build scripts for the vendored Nostr library and single-file previews
 ```

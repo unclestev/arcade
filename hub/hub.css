@@ -137,6 +137,7 @@ main > section{padding-top:38px}
 .cab .body{display:flex;flex-direction:column;gap:14px;padding:20px 18px 18px;min-width:0}
 .genre{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);transition:color .4s}
 .cab h3{font-size:clamp(28px, 5vw, 40px);font-weight:700;font-style:italic;line-height:1;letter-spacing:.01em;margin-top:-8px;min-height:1.15em}
+.cab h3 .game-icon{width:1.1em;height:1.1em;margin-right:.3em;vertical-align:-.2em}
 .cab[data-look="legacy"] h3{font-family:var(--pixel);font-style:normal;font-weight:400;font-size:clamp(17px, 4.6vw, 24px);line-height:1.3;color:var(--acc);text-shadow:3px 3px 0 #000;text-transform:uppercase;padding-top:6px}
 .blurb{color:#ddd5ea}
 

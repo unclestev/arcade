@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff27a"/>
+      <stop offset=".45" stop-color="#ffc81f"/>
+      <stop offset="1" stop-color="#ff8f12"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <!-- the brindle mutt: head, folded ears, muzzle -->
+  <path d="M32 9C43 9 51 16 51.5 28C52 38 47 44 43 49C40 53 36.5 54 32 54S24 53 21 49C17 44 12 38 12.5 28C13 16 21 9 32 9Z" fill="#1d1614"/>
+  <path d="M22 10C14 7 6 11 3.5 19C2.5 23 4 28 7 30C12 28 18 22 22 10ZM42 10C50 7 58 11 60.5 19C61.5 23 60 28 57 30C52 28 46 22 42 10Z" fill="#1d1614" stroke="#ffc81f" stroke-width="1.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#c8702a" stroke-width="2.2" stroke-linecap="round">
+    <path d="M15.5 35Q18 36 19.5 38.500M17 41Q19.5 41.5 21 43.500M48.5 35Q46 36 44.5 38.500M47 41Q44.5 41.5 43 43.5"/>
+  </g>
+  <ellipse cx="23" cy="19.5" rx="4" ry="2.5" transform="rotate(-18 23 19.5)" fill="#e0832f"/>
+  <ellipse cx="41" cy="19.5" rx="4" ry="2.5" transform="rotate(18 41 19.5)" fill="#e0832f"/>
+  <circle cx="23" cy="27.5" r="4.8" fill="#fff"/>
+  <circle cx="41" cy="27.5" r="4.8" fill="#fff"/>
+  <circle cx="23.8" cy="27.8" r="3" fill="#1d1614"/>
+  <circle cx="40.2" cy="27.8" r="3" fill="#1d1614"/>
+  <path d="M27 45H37V53A5 5.5 0 0 1 27 53Z" fill="#ff6f8d"/>
+  <path d="M32 33C41 33 45 38 44 42.500C43 47 36 48 32 45C28 48 21 47 20 42.500C19 38 23 33 32 33Z" fill="#c8702a"/>
+  <path d="M32 33.500C35.5 33.5 38 35 38 37C38 39.5 34.5 42 32 42S26 39.5 26 37C26 35 28.5 33.5 32 33.500Z" fill="#1d1614"/>
+</svg>

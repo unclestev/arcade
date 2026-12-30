@@ -78,7 +78,7 @@ function cabinet(id, g) {
   const el = h('article', { class: 'cab', id: `game-${id}` }, screen,
     h('div', { class: 'body' },
       h('p', { class: 'genre', text: g.genre }),
-      h('h3', { text: g.title }),
+      h('h3', {}, g.icon && h('img', { class: 'game-icon', src: g.icon, alt: '' }), g.title),
       h('p', { class: 'blurb', text: g.blurb }),
       h('div', { class: g.boards.length > 3 ? 'editions many' : 'editions', role: 'radiogroup', 'aria-label': `${g.title} edition` },
         g.boards.map(b => {
@@ -116,7 +116,7 @@ function cabinet(id, g) {
 }
 for (const [id, g] of Object.entries(GAMES)) {
   list.append(cabinet(id, g));
-  jump.append(h('a', { class: 'jump', href: `#game-${id}` }, h('img', { src: boardOf(g).cover, alt: '' }), g.title));
+  jump.append(h('a', { class: 'jump', href: `#game-${id}` }, h('img', { src: g.icon || boardOf(g).cover, alt: '' }), g.title));
 }
 list.append(h('p', { class: 'soon', text: 'Another cabinet is on the workbench. Same sign-in, same verified leaderboard.' }));
 
